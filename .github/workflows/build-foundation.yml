@@ -1,0 +1,41 @@
+name: Build MASTER CONTROL foundation
+on:
+  push:
+    branches: [main, foundation-v0.1]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet publish WindowsCore/WindowsCore.csproj -c Release -o publish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MasterControl-Windows-x64
+          path: publish/MasterControl.exe
+          if-no-files-found: error
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle -p AndroidPeer assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MasterControl-Android-debug
+          path: AndroidPeer/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
